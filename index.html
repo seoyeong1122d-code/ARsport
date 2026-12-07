@@ -95,24 +95,6 @@
       white-space: nowrap;
       touch-action: manipulation;
     }
-    #imageSettings {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2001;
-      width: min(320px, calc(100vw - 30px));
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(20, 20, 20, 0.94);
-      color: white;
-      font-size: 13px;
-    }
-    #imageSettings[hidden] { display: none; }
-    #imageSettings label { display: block; margin: 10px 0; }
-    #imageSettings input[type="range"] { width: 100%; }
-    #imageSettings select { margin-left: 8px; }
-    #imageSettings output { float: right; }
   </style>
 </head>
 
@@ -124,17 +106,9 @@
   <button id="soundButton">소리 켜기</button>
 
   <div id="controls">
-    <button id="imageSettingsButton" aria-expanded="false" aria-controls="imageSettings">원반 조정</button>
+    
     <button id="reset">초기화</button>
   </div>
-
-  <section id="imageSettings" hidden aria-label="원반 이미지 조정">
-    <strong>원반 이미지 조정</strong>
-    <label>위치 <select id="imagePlacement"><option value="below">강아지 아래</option><option value="above">강아지 위</option></select></label>
-    <label>크기 <output id="imageWidthValue"></output><input id="imageWidth" type="range" min="0.05" max="1.5" step="0.01"></label>
-    <label>좌우 이동 <output id="imageXValue"></output><input id="imageX" type="range" min="-2" max="2" step="0.05"></label>
-    <label>상하 이동 <output id="imageYValue"></output><input id="imageY" type="range" min="-1" max="2" step="0.05"></label>
-  </section>
 
   <script type="module">
 
@@ -162,7 +136,7 @@
       lift: 0.2,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
 
       // 원반 이미지 (영상 크기 및 위치와 독립적으로 조절)
-      imageWidth: 0.5,      // 원반 가로 크기(m), 0.35 = 35cm
+      imageWidth: 1.0,      // 원반 가로 크기(m), 0.35 = 35cm
       imagePlacement: "below", // "below" = 아래, "above" = 위
       imageGap: 0.05,        // 초기 강아지 외곽과 원반의 간격(m)
       imageX: 0,            // 좌우 이동(m), + 오른쪽 / - 왼쪽
@@ -199,33 +173,6 @@
     const objWorld = new THREE.Vector3();
     let lastRenderTime = null;
     document.addEventListener("visibilitychange", () => { lastRenderTime = null; });
-
-    // 원반 위치/크기를 휴대폰에서 실시간으로 조절. 기본값은 위 cfg에서 수정.
-    const imageSettings = document.getElementById("imageSettings");
-    const imageSettingsButton = document.getElementById("imageSettingsButton");
-    imageSettingsButton.addEventListener("click", () => {
-      imageSettings.hidden = !imageSettings.hidden;
-      imageSettingsButton.setAttribute("aria-expanded", String(!imageSettings.hidden));
-    });
-    const placementControl = document.getElementById("imagePlacement");
-    placementControl.value = cfg.imagePlacement;
-    placementControl.addEventListener("change", () => {
-      cfg.imagePlacement = placementControl.value;
-      active.forEach(layoutPanels);
-    });
-    ["imageWidth", "imageX", "imageY"].forEach((key) => {
-      const input = document.getElementById(key);
-      const output = document.getElementById(key + "Value");
-      input.value = cfg[key];
-      const showValue = () => { output.textContent = cfg[key].toFixed(2) + " m"; };
-      showValue();
-      input.addEventListener("input", () => {
-        cfg[key] = Number(input.value);
-        showValue();
-        active.forEach(layoutPanels);
-      });
-    });
-
 
     // 유틸
     function num(v) {
